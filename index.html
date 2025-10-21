@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML5 WebSocket Demo</title>
+</head>
+<body>
+    <h1>WebSocket Demo</h1>
+    <input type="text" id="messageInput" placeholder="Enter message">
+    <button onclick="sendMessage()">Send</button>
+    <button onclick="connect()">Connect</button>
+    <button onclick="disconnect()">Disconnect</button>
+    <div id="messages"></div>
+
+    <script>
+        let ws;
+
+        function connect() {
+            const serverUrl = 'ws://localhost:8080'; // WebSocket server URL
+            ws = new WebSocket(serverUrl);
+
+            ws.onopen = function(event) {
+                console.log('Connected to WebSocket');
+                displayMessage('Connected to server');
+            };
+
+            ws.onmessage = function(event) {
+                console.log('Received:', event.data);
+                displayMessage('Received: ' + event.data);
+            };
+
+            ws.onclose = function(event) {
+                console.log('Disconnected from WebSocket');
+                displayMessage('Disconnected');
+            };
+
+            ws.onerror = function(error) {
+                console.error('WebSocket error:', error);
+                displayMessage('Error: ' + error);
+            };
+        }
+
+        function disconnect() {
+            if (ws) {
+                ws.close();
+            }
+        }
+
+        function sendMessage() {
+            const message = document.getElementById('messageInput').value;
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(message);
+                displayMessage('Sent: ' + message);
+                document.getElementById('messageInput').value = '';
+            } else {
+                displayMessage('Not connected to server');
+            }
+        }
+
+        function displayMessage(message) {
+            const messagesDiv = document.getElementById('messages');
+            const p = document.createElement('p');
+            p.textContent = message;
+            messagesDiv.appendChild(p);
+        }
+    </script>
+</body>
+</html>
